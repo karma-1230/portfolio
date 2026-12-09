@@ -254,7 +254,7 @@ function PortfolioPage() {
                     <div className="portrait-placeholder"><span>UPLOAD A<br />TRANSPARENT<br />PORTRAIT</span></div>
                   )}
                   <span className="screen-reflection" aria-hidden="true" />
-                )}
+                
                 </div>
               </div>
               <div className="arcade-console">
