@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import './App.css'
 import AdminPanel from './AdminPanel'
 import { DEFAULT_CONTENT, type PortfolioContent, type Project } from './data/portfolio'
@@ -8,6 +8,18 @@ const currentYear = new Date().getFullYear()
 
 function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : 'Could not load the latest portfolio content.'
+}
+
+function formSubmitMessage(payload: unknown): string | undefined {
+  if (typeof payload !== 'object' || payload === null || !('message' in payload)) return undefined
+  return typeof payload.message === 'string' ? payload.message : undefined
+}
+
+function isFormSubmitSuccess(payload: unknown): boolean {
+  return typeof payload === 'object'
+    && payload !== null
+    && 'success' in payload
+    && (payload.success === true || payload.success === 'true')
 }
 
 function ScreenArt({ kind }: { kind: string }) {
@@ -129,6 +141,9 @@ function ProjectMachine({ project, number }: { project: Project; number: number 
 function PortfolioPage() {
   const [content, setContent] = useState<PortfolioContent>(DEFAULT_CONTENT)
   const [loadError, setLoadError] = useState('')
+  const [contactMessage, setContactMessage] = useState('')
+  const [contactError, setContactError] = useState(false)
+  const [sendingContact, setSendingContact] = useState(false)
 
   useEffect(() => {
     let active = true
@@ -143,6 +158,63 @@ function PortfolioPage() {
       active = false
     }
   }, [])
+
+  async function handleContactSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setContactMessage('')
+    setContactError(false)
+
+    const form = event.currentTarget
+    const fields = new FormData(form)
+    const name = String(fields.get('name') ?? '').trim()
+    const email = String(fields.get('email') ?? '').trim()
+    const message = String(fields.get('message') ?? '').trim()
+
+    if (!content.contactEmail.trim()) {
+      setContactError(true)
+      setContactMessage('Contact email is not configured yet.')
+      return
+    }
+
+    setSendingContact(true)
+    try {
+      const response = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(content.contactEmail.trim())}`, {
+        method: 'POST',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          name,
+          email,
+          message,
+          _replyto: email,
+          _subject: `Portfolio inquiry from ${name}`,
+          _template: 'table',
+          _honey: String(fields.get('_honey') ?? ''),
+        }),
+      })
+
+      let payload: unknown
+      try {
+        payload = await response.json()
+      } catch {
+        throw new Error('The email service returned an unreadable response. Please try again.')
+      }
+
+      if (!response.ok || !isFormSubmitSuccess(payload)) {
+        throw new Error(formSubmitMessage(payload) || 'Your message could not be sent. Please try again.')
+      }
+
+      form.reset()
+      setContactMessage('Message sent. Thanks for getting in touch!')
+    } catch (submitError: unknown) {
+      setContactError(true)
+      setContactMessage(errorMessage(submitError))
+    } finally {
+      setSendingContact(false)
+    }
+  }
 
   return (
     <main>
@@ -172,18 +244,29 @@ function PortfolioPage() {
         </div>
 
         <div className="hero-visual">
-          <div className="hero-monitor">
-            <div className="monitor-top"><span>KARMA / PORTRAIT</span><span className="monitor-led" /></div>
-            <div className="monitor-frame">
-              <div className="portrait-scene">
-                {content.heroPhotoUrl ? <img className="hero-photo" src={content.heroPhotoUrl} alt={`${content.name} portrait`} /> : (
-                  <div className="portrait-placeholder"><span>ADD YOUR PHOTO</span></div>
+          <div className="hero-arcade" aria-label={`${content.name} portrait in an arcade cabinet`}>
+            <div className="arcade-side" aria-hidden="true" />
+            <div className="arcade-face">
+              <div className="arcade-marquee"><span>{content.name} / PLAYER 01</span><i /></div>
+              <div className="arcade-screen-frame">
+                <div className="portrait-screen">
+                  {content.heroPhotoUrl ? <img className="hero-photo" src={content.heroPhotoUrl} alt={`${content.name} portrait`} /> : (
+                    <div className="portrait-placeholder"><span>UPLOAD A<br />TRANSPARENT<br />PORTRAIT</span></div>
+                  )}
+                  <span className="screen-reflection" aria-hidden="true" />
                 )}
+                </div>
               </div>
+              <div className="arcade-console">
+                <div className="arcade-joystick"><i /></div>
+                <div className="arcade-buttons"><i /><i /><i /></div>
+                <span>PRESS START</span>
+              </div>
+              <div className="arcade-speaker" aria-hidden="true"><i /><i /><i /><i /><i /></div>
+              <div className="arcade-nameplate">{content.name} / 001</div>
             </div>
-            <div className="monitor-controls"><span className="monitor-logo">{content.name} / 001</span><div className="monitor-dial"><i /></div><div className="monitor-button" /></div>
-            <div className="monitor-neck" /><div className="monitor-base" />
           </div>
+          <span className="hero-arcade-caption">INSERT COIN · PRESS START</span>
         </div>
         <div className="hero-bottomline"><span>SCROLL TO PROJECTS</span><span className="scroll-line" /><span>↓</span></div>
       </section>
@@ -239,9 +322,31 @@ function PortfolioPage() {
 
       <section className="contact-section section-wrap" id="contact">
         <div className="contact-card">
-          <div className="contact-top"><span>CONTACT</span></div>
-          <div className="contact-main"><p className="eyebrow">HAVE A PROJECT IN MIND?</p><h2>LET’S<br /><em>TALK.</em></h2><p>Share an idea, a question, or a problem you’re trying to solve.</p>
-            {content.contactEmail ? <a className="arcade-button" href={`mailto:${content.contactEmail}`}>GET IN TOUCH <span aria-hidden="true">↗</span></a> : <span className="contact-link-missing">CONTACT EMAIL TO ADD</span>}
+          <div className="contact-top"><span>CONTACT</span><span>DIRECT LINE / 001</span></div>
+          <div className="contact-main">
+            <p className="eyebrow">HAVE A PROJECT IN MIND?</p>
+            <h2>LET’S<br /><em>TALK.</em></h2>
+            <p>Share an idea, a question, or a problem you’re trying to solve.</p>
+            {content.contactEmail ? (
+              <form className="contact-form" onSubmit={handleContactSubmit}>
+                <div className="contact-form-row">
+                  <label>Name<input name="name" autoComplete="name" maxLength={100} required /></label>
+                  <label>Email<input name="email" type="email" autoComplete="email" maxLength={254} required /></label>
+                </div>
+                <label>Message<textarea name="message" rows={5} maxLength={5000} required /></label>
+                <label className="contact-honeypot" aria-hidden="true">
+                  Leave this field empty
+                  <input name="_honey" type="text" tabIndex={-1} autoComplete="off" />
+                </label>
+                <button className="arcade-button" type="submit" disabled={sendingContact}>
+                  {sendingContact ? 'SENDING…' : 'SEND MESSAGE'} <span aria-hidden="true">↗</span>
+                </button>
+                {contactMessage && <p className={`contact-form-message${contactError ? ' is-error' : ''}`} role={contactError ? 'alert' : 'status'}>{contactMessage}</p>}
+                <p className="contact-provider-note">Messages are delivered via FormSubmit. First-time delivery requires email confirmation.</p>
+              </form>
+            ) : (
+              <span className="contact-link-missing">ADD A CONTACT EMAIL IN ADMIN</span>
+            )}
           </div>
           <div className="contact-bottom"><span>{content.name} / DEVELOPER</span></div>
         </div>
