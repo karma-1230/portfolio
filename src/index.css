@@ -1,0 +1,39 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+:root {
+  font-family: 'DM Mono', 'Courier New', monospace;
+  color: #e6f4ce;
+  background: #10140d;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-optical-sizing: auto;
+  font-weight: 400;
+
+  --ink: #10140d;
+  --ink-soft: #171d13;
+  --panel: #1d2518;
+  --green: #b7ee65;
+  --green-dim: #87ab4d;
+  --paper: #e6f4ce;
+  --muted: #9aa58d;
+  --line: rgba(193, 255, 75, 0.2);
+}
+
+* { box-sizing: border-box; }
+
+html { min-width: 320px; scroll-behavior: smooth; scroll-padding-top: 85px; }
+
+body { margin: 0; min-width: 320px; min-height: 100vh; background: var(--ink); }
+
+button, a { -webkit-tap-highlight-color: transparent; }
+a { color: inherit; }
+button { font: inherit; }
+::selection { color: var(--ink); background: var(--green); }
+
+:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
