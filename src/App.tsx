@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent, type PointerEvent } from 'react'
 import './App.css'
 import AdminPanel from './AdminPanel'
 import { DEFAULT_CONTENT, type PortfolioContent, type Project } from './data/portfolio'
@@ -138,6 +138,78 @@ function ProjectMachine({ project, number }: { project: Project; number: number 
   )
 }
 
+function setArcadeTilt(element: HTMLElement, x: number, y: number) {
+  element.style.setProperty('--tilt-x', x.toFixed(3))
+  element.style.setProperty('--tilt-y', y.toFixed(3))
+}
+
+function HeroArcade({ name, photoUrl }: { name: string; photoUrl: string }) {
+  function handlePointerMove(event: PointerEvent<HTMLDivElement>) {
+    if (event.pointerType !== 'mouse') return
+    const rect = event.currentTarget.getBoundingClientRect()
+    const x = Math.max(-0.5, Math.min(0.5, (event.clientX - rect.left) / rect.width - 0.5))
+    const y = Math.max(-0.5, Math.min(0.5, (event.clientY - rect.top) / rect.height - 0.5))
+    setArcadeTilt(event.currentTarget, x, y)
+  }
+
+  return (
+    <div className="hero-visual" onPointerMove={handlePointerMove} onPointerLeave={(event) => setArcadeTilt(event.currentTarget, 0, 0)}>
+      <div className="hero-arcade" role="img" aria-label={`${name} portrait in an arcade cabinet`}>
+        <div className="arcade-cabinet">
+          <div className="arcade-side" aria-hidden="true" />
+          <div className="arcade-face">
+            <div className="arcade-hood" aria-hidden="true">
+              <div className="arcade-marquee">
+                <span className="marquee-title">{name}</span>
+                <span className="marquee-sub">PLAYER 01 · READY</span>
+                <span className="marquee-pixels"><i /><i /><i /></span>
+              </div>
+            </div>
+            <div className="arcade-screen-frame">
+              <div className="portrait-screen">
+                <div className="screen-crt" aria-hidden="true">
+                  <span className="screen-stars" />
+                  <span className="screen-spot" />
+                  <span className="screen-grid" />
+                  <span className="screen-hud"><span><b>1UP</b>000137</span><span><b>HI</b>999999</span></span>
+                </div>
+                {photoUrl ? (
+                  <>
+                    <span className="head-glow" aria-hidden="true" />
+                    <div className="portrait-clip">
+                      {/* Stacked twice: background-removed portraits are often slightly see-through. */}
+                      <img className="hero-photo hero-photo-base" src={photoUrl} alt="" />
+                      <img className="hero-photo" src={photoUrl} alt="" />
+                    </div>
+                  </>
+                ) : (
+                  <div className="portrait-placeholder"><span>UPLOAD A<br />TRANSPARENT<br />PORTRAIT</span></div>
+                )}
+                <div className="screen-glass" aria-hidden="true"><span className="screen-scan" /><span className="screen-reflection" /></div>
+              </div>
+            </div>
+            <div className="arcade-deck" aria-hidden="true">
+              <div className="arcade-console">
+                <div className="arcade-joystick"><i /></div>
+                <div className="arcade-buttons"><i /><i /><i /></div>
+                <span className="console-label">PRESS START</span>
+              </div>
+              <div className="arcade-deck-lip"><span>1P</span><span>2P</span></div>
+            </div>
+            <div className="arcade-body" aria-hidden="true">
+              <div className="arcade-speaker"><i /><i /><i /><i /><i /><i /></div>
+              <div className="coin-door"><span><i />25¢</span><span><i />25¢</span></div>
+              <div className="arcade-nameplate">{name} / 001</div>
+            </div>
+          </div>
+        </div>
+        <div className="arcade-shadow" aria-hidden="true" />
+      </div>
+      <span className="hero-arcade-caption">INSERT COIN · PRESS START</span>
+    </div>
+  )
+}
+
 function PortfolioPage() {
   const [content, setContent] = useState<PortfolioContent>(DEFAULT_CONTENT)
   const [loadError, setLoadError] = useState('')
@@ -243,47 +315,7 @@ function PortfolioPage() {
           </div>
         </div>
 
-        <div className="hero-visual">
-          <div className="hero-arcade" role="img" aria-label={`${content.name} portrait in an arcade cabinet`}>
-            <div className="arcade-cabinet">
-              <div className="arcade-side" aria-hidden="true" />
-              <div className="arcade-face">
-                <div className="arcade-marquee" aria-hidden="true">
-                  <span className="marquee-title">{content.name}</span>
-                  <span className="marquee-sub">PLAYER 01 · READY</span>
-                </div>
-                <div className="arcade-screen-frame">
-                  <div className={`portrait-screen${content.heroPhotoUrl ? ' has-photo' : ''}`}>
-                    <div className="screen-crt" aria-hidden="true">
-                      <span className="screen-grid" />
-                      <span className="screen-hud"><span><b>1UP</b>000137</span><span><b>HI</b>999999</span></span>
-                    </div>
-                    {content.heroPhotoUrl ? (
-                      <div className="portrait-clip">
-                        <img className="hero-photo" src={content.heroPhotoUrl} alt="" />
-                      </div>
-                    ) : (
-                      <div className="portrait-placeholder"><span>UPLOAD A<br />TRANSPARENT<br />PORTRAIT</span></div>
-                    )}
-                    <div className="screen-glass" aria-hidden="true"><span className="screen-scan" /><span className="screen-reflection" /></div>
-                  </div>
-                </div>
-                <div className="arcade-console" aria-hidden="true">
-                  <div className="arcade-joystick"><i /></div>
-                  <div className="arcade-buttons"><i /><i /><i /></div>
-                  <span className="console-label">PRESS START</span>
-                </div>
-                <div className="arcade-body" aria-hidden="true">
-                  <div className="arcade-speaker"><i /><i /><i /><i /><i /></div>
-                  <div className="coin-door"><span><i />25¢</span><span><i />25¢</span></div>
-                  <div className="arcade-nameplate">{content.name} / 001</div>
-                </div>
-              </div>
-            </div>
-            <div className="arcade-shadow" aria-hidden="true" />
-          </div>
-          <span className="hero-arcade-caption">INSERT COIN · PRESS START</span>
-        </div>
+        <HeroArcade name={content.name} photoUrl={content.heroPhotoUrl} />
         <div className="hero-bottomline"><span>SCROLL TO PROJECTS</span><span className="scroll-line" /><span>↓</span></div>
       </section>
 
