@@ -244,27 +244,43 @@ function PortfolioPage() {
         </div>
 
         <div className="hero-visual">
-          <div className="hero-arcade" aria-label={`${content.name} portrait in an arcade cabinet`}>
-            <div className="arcade-side" aria-hidden="true" />
-            <div className="arcade-face">
-              <div className="arcade-marquee"><span>{content.name} / PLAYER 01</span><i /></div>
-              <div className="arcade-screen-frame">
-                <div className="portrait-screen">
-                  {content.heroPhotoUrl ? <img className="hero-photo" src={content.heroPhotoUrl} alt={`${content.name} portrait`} /> : (
-                    <div className="portrait-placeholder"><span>UPLOAD A<br />TRANSPARENT<br />PORTRAIT</span></div>
-                  )}
-                  <span className="screen-reflection" aria-hidden="true" />
-                
+          <div className="hero-arcade" role="img" aria-label={`${content.name} portrait in an arcade cabinet`}>
+            <div className="arcade-cabinet">
+              <div className="arcade-side" aria-hidden="true" />
+              <div className="arcade-face">
+                <div className="arcade-marquee" aria-hidden="true">
+                  <span className="marquee-title">{content.name}</span>
+                  <span className="marquee-sub">PLAYER 01 · READY</span>
+                </div>
+                <div className="arcade-screen-frame">
+                  <div className={`portrait-screen${content.heroPhotoUrl ? ' has-photo' : ''}`}>
+                    <div className="screen-crt" aria-hidden="true">
+                      <span className="screen-grid" />
+                      <span className="screen-hud"><span><b>1UP</b>000137</span><span><b>HI</b>999999</span></span>
+                    </div>
+                    {content.heroPhotoUrl ? (
+                      <div className="portrait-clip">
+                        <img className="hero-photo" src={content.heroPhotoUrl} alt="" />
+                      </div>
+                    ) : (
+                      <div className="portrait-placeholder"><span>UPLOAD A<br />TRANSPARENT<br />PORTRAIT</span></div>
+                    )}
+                    <div className="screen-glass" aria-hidden="true"><span className="screen-scan" /><span className="screen-reflection" /></div>
+                  </div>
+                </div>
+                <div className="arcade-console" aria-hidden="true">
+                  <div className="arcade-joystick"><i /></div>
+                  <div className="arcade-buttons"><i /><i /><i /></div>
+                  <span className="console-label">PRESS START</span>
+                </div>
+                <div className="arcade-body" aria-hidden="true">
+                  <div className="arcade-speaker"><i /><i /><i /><i /><i /></div>
+                  <div className="coin-door"><span><i />25¢</span><span><i />25¢</span></div>
+                  <div className="arcade-nameplate">{content.name} / 001</div>
                 </div>
               </div>
-              <div className="arcade-console">
-                <div className="arcade-joystick"><i /></div>
-                <div className="arcade-buttons"><i /><i /><i /></div>
-                <span>PRESS START</span>
-              </div>
-              <div className="arcade-speaker" aria-hidden="true"><i /><i /><i /><i /><i /></div>
-              <div className="arcade-nameplate">{content.name} / 001</div>
             </div>
+            <div className="arcade-shadow" aria-hidden="true" />
           </div>
           <span className="hero-arcade-caption">INSERT COIN · PRESS START</span>
         </div>
@@ -324,31 +340,52 @@ function PortfolioPage() {
         <div className="contact-card">
           <div className="contact-top"><span>CONTACT</span><span>DIRECT LINE / 001</span></div>
           <div className="contact-main">
-            <p className="eyebrow">HAVE A PROJECT IN MIND?</p>
-            <h2>LET’S<br /><em>TALK.</em></h2>
-            <p>Share an idea, a question, or a problem you’re trying to solve.</p>
+            <div className="contact-intro">
+              <p className="eyebrow"><span className="eyebrow-line" /> HAVE A PROJECT IN MIND?</p>
+              <h2>LET’S<br /><em>TALK.</em></h2>
+              <p>Share an idea, a question, or a problem you’re trying to solve. I’ll get back to you by email.</p>
+              <ul className="contact-points">
+                <li><span>01</span>Web apps &amp; sites</li>
+                <li><span>02</span>Mobile apps</li>
+                <li><span>03</span>Games</li>
+              </ul>
+            </div>
             {content.contactEmail ? (
               <form className="contact-form" onSubmit={handleContactSubmit}>
-                <div className="contact-form-row">
-                  <label>Name<input name="name" autoComplete="name" maxLength={100} required /></label>
-                  <label>Email<input name="email" type="email" autoComplete="email" maxLength={254} required /></label>
+                <div className="contact-form-head"><span><i /> NEW MESSAGE</span><span>TO: {content.name}</span></div>
+                <div className="contact-form-body">
+                  <div className="contact-form-row">
+                    <label className="contact-field">
+                      <span>01 / NAME</span>
+                      <input name="name" autoComplete="name" maxLength={100} placeholder="Your name" required />
+                    </label>
+                    <label className="contact-field">
+                      <span>02 / EMAIL</span>
+                      <input name="email" type="email" autoComplete="email" maxLength={254} placeholder="you@example.com" required />
+                    </label>
+                  </div>
+                  <label className="contact-field">
+                    <span>03 / MESSAGE</span>
+                    <textarea name="message" rows={6} maxLength={5000} placeholder="Tell me about your project…" required />
+                  </label>
+                  <label className="contact-honeypot" aria-hidden="true">
+                    Leave this field empty
+                    <input name="_honey" type="text" tabIndex={-1} autoComplete="off" />
+                  </label>
+                  <div className="contact-form-actions">
+                    <button className="arcade-button" type="submit" disabled={sendingContact}>
+                      {sendingContact ? 'SENDING…' : 'SEND MESSAGE'} <span aria-hidden="true">↗</span>
+                    </button>
+                    <p className="contact-provider-note">Delivered via FormSubmit.</p>
+                  </div>
+                  {contactMessage && <p className={`contact-form-message${contactError ? ' is-error' : ''}`} role={contactError ? 'alert' : 'status'}>{contactMessage}</p>}
                 </div>
-                <label>Message<textarea name="message" rows={5} maxLength={5000} required /></label>
-                <label className="contact-honeypot" aria-hidden="true">
-                  Leave this field empty
-                  <input name="_honey" type="text" tabIndex={-1} autoComplete="off" />
-                </label>
-                <button className="arcade-button" type="submit" disabled={sendingContact}>
-                  {sendingContact ? 'SENDING…' : 'SEND MESSAGE'} <span aria-hidden="true">↗</span>
-                </button>
-                {contactMessage && <p className={`contact-form-message${contactError ? ' is-error' : ''}`} role={contactError ? 'alert' : 'status'}>{contactMessage}</p>}
-                <p className="contact-provider-note">Messages are delivered via FormSubmit. First-time delivery requires email confirmation.</p>
               </form>
             ) : (
               <span className="contact-link-missing">ADD A CONTACT EMAIL IN ADMIN</span>
             )}
           </div>
-          <div className="contact-bottom"><span>{content.name} / DEVELOPER</span></div>
+          <div className="contact-bottom"><span>{content.name} / DEVELOPER</span><span>WEB · MOBILE · GAMES</span></div>
         </div>
       </section>
 
