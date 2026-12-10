@@ -171,6 +171,7 @@ function HeroArcade({ name, photoUrl }: { name: string; photoUrl: string }) {
                   <span className="screen-stars" />
                   <span className="screen-spot" />
                   <span className="screen-grid" />
+                  <span className="screen-scan" />
                   <span className="screen-hud"><span><b>1UP</b>000137</span><span><b>HI</b>999999</span></span>
                 </div>
                 {photoUrl ? (
@@ -185,7 +186,7 @@ function HeroArcade({ name, photoUrl }: { name: string; photoUrl: string }) {
                 ) : (
                   <div className="portrait-placeholder"><span>UPLOAD A<br />TRANSPARENT<br />PORTRAIT</span></div>
                 )}
-                <div className="screen-glass" aria-hidden="true"><span className="screen-scan" /><span className="screen-reflection" /></div>
+                <div className="screen-glass" aria-hidden="true"><span className="screen-reflection" /></div>
               </div>
             </div>
             <div className="arcade-deck" aria-hidden="true">
